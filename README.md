@@ -16,31 +16,70 @@ A personal AI-powered editorial platform that transforms a topic or idea into a 
 ## End-to-End Workflow & Human Loops
 
 ```mermaid
+
 flowchart TD
-    Start(["User Submits Topic & Preferences"]) --> S1_R["1. Researcher Skill + Tavily Search"]
-    S1_R --> S1_V["2. Source Validator Skill"]
-    S1_V --> S1_P["3. Planner Skill"]
-    S1_P --> S1_O["4. Outline Skill"]
-    S1_O --> CP1{"HUMAN LOOP 1:<br/>awaiting_checkpoint_1"}
+    A(["💡 YOUR IDEA<br/>Topic + Preferences"])
 
-    CP1 -- "Request Revision (with feedback)" --> S1_O
-    CP1 -- "Approve & Choose Model" --> S2_W["5. Writer Skill (Draft)"]
+    subgraph S1["1. RESEARCH & PLAN"]
+        B["Research the Topic"]
+        C["Verify Sources"]
+        D["Create Article Outline"]
+        B --> C --> D
+    end
 
-    S2_W --> S2_FC["6. Fact-Checker Skill"]
-    S2_FC --> S2_CR["7. Critic Skill"]
-    S2_CR -- "Failed Quality Gate (max 1 auto-retry on cloud)" --> S2_W
-    S2_CR -- "Passed" --> S2_SV["8. SEO + Visual Skills (Parallel)"]
-    S2_SV --> CP2{"HUMAN LOOP 2:<br/>awaiting_checkpoint_2"}
+    E{"Approve Outline?"}
+    A --> B
+    D --> E
+    E -->|Revise| D
 
-    CP2 -- "Request Revision (with feedback)" --> S2_W
-    CP2 -- "Approve & Choose Model" --> S3_P["9. Publisher Prep Skill"]
-    S3_P --> CP3{"HUMAN LOOP 3:<br/>awaiting_checkpoint_3"}
+    subgraph S2["2. WRITE & REVIEW"]
+        F["AI Writes the Article"]
+        G["Fact-Check + Quality Review"]
+        H{"Quality Passed?"}
+        F --> G --> H
+        H -->|Needs Improvement| F
+    end
 
-    CP3 -- "Revise" --> CP2
-    CP3 -- "Approve" --> Studio["10. Visual Layout Studio<br/>(Select Site -> Search & Score / Upload Images -> Edit Text & Place Boxes)"]
-    Studio --> Confirm{"Final Confirm & Post?"}
-    Confirm -- "Export Only" --> Export(["Saved to exports/ & Version History"])
-    Confirm -- "Publish Live / Draft" --> Live(["Published to Dev.to / Hashnode / Ghost / WordPress"])
+    E -->|Approve| F
+
+    subgraph S3["3. ENHANCE CONTENT"]
+        I["SEO Optimization"]
+        J["Find & Prepare Images"]
+        I --> K["Content Ready for Review"]
+        J --> K
+    end
+
+    H -->|Passed| I
+    K --> L{"Approve Article?"}
+    L -->|Request Changes| F
+
+    subgraph S4["4. DESIGN & PREPARE"]
+        M["Prepare for Publishing"]
+        N["Visual Layout Studio"]
+        M --> N
+    end
+
+    L -->|Approve| M
+
+    O{"Ready to Publish?"}
+    N --> O
+    O -->|Edit Design| N
+
+    subgraph S5["5. PUBLISH OR EXPORT"]
+        P["Publish to Multiple Platforms"]
+        Q["Export & Save"]
+    end
+
+    O -->|Publish| P
+    O -->|Export| Q
+
+    P --> R(["🚀 ARTICLE LIVE"])
+    Q --> T(["📁 ARTICLE SAVED"])
+
+    DB[("Workflow State & Version History")]
+    DB -.-> F
+    DB -.-> N
+    DB -.-> P
 ```
 
 ---
